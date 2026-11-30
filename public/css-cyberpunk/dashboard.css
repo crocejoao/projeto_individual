@@ -345,6 +345,8 @@
     position: relative;
     height: 360px;
     margin-top: 20px;
+    padding-top: 20px;
+    /* background-color: #0f263b; */
 }
 
 /* Aviso que só aparece se o Chart.js não carregar */

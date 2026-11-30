@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="../css-cyberpunk/dashboard.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <title>Dashboard · Cyberpunk Edgerunners</title>
 
     <!-- Biblioteca Chart.js: desenha o gráfico dentro do <canvas> -->
@@ -31,7 +33,7 @@
             <a href="../index-cyberpunk.html#nightcity">NIGHT CITY</a>
             <a href="../Login-Cadastro/login.html">LOGIN</a>
         </div>
-        <div class="menu-usuario" id="nome-logado" >EDGERUNNER</div>
+        <div class="menu-usuario" id="nome-logado">EDGERUNNER</div>
     </nav>
 
     <main class="dashboard">
@@ -106,10 +108,11 @@
                 <h2 class="grafico-titulo">PONTUAÇÃO POR CLASSE</h2>
 
                 <div class="grafico-area">
-                    <canvas id="grafico_colunas"></canvas>
+                    <canvas id="grafico_pizza"></canvas>
                 </div>
 
-                <p class="grafico-sem-chart" id="p_sem_chart">Não foi possível carregar o Chart.js (confira a internet).</p>
+                <p class="grafico-sem-chart" id="p_sem_chart">Não foi possível carregar o Chart.js (confira a internet).
+                </p>
             </section>
 
             <!-- DIREITA: UM BLOCO PARA CADA CLASSE (pontuação, porcentagem e barra) -->
@@ -356,75 +359,83 @@
         // ============================================================
         // 2) PLOTAR GRÁFICO: monta o gráfico de colunas com os dados recebidos
         // ============================================================
+
         function plotarGrafico(resposta) {
 
             console.log("iniciando plotagem do gráfico...");
 
-            // typeof Chart == "undefined" quer dizer que o Chart.js não carregou (ex.: sem internet)
             if (typeof Chart == "undefined") {
                 p_sem_chart.style.display = "block";
             } else {
-                Chart.defaults.color = "#9fb3c8"; // cor padrão dos textos do gráfico
-                Chart.defaults.font.family = "Rajdhani"; // fonte padrão dos textos do gráfico
+                Chart.defaults.color = "#9fb3c8";
+                Chart.defaults.font.family = "Rajdhani";
 
-                // Criando estrutura para plotar gráfico - labels e dados
                 let dados = {
-                    labels: nomesClasses, // nome embaixo de cada coluna
+                    labels: nomesClasses,
                     datasets: [{
                         label: "Pontos",
                         data: [],
-                        backgroundColor: coresClasses, // cada coluna na cor da sua classe
+                        backgroundColor: coresClasses,
                         borderColor: "#050816",
-                        borderWidth: 2
+                        borderWidth: 2,
+                        hoverOffset: 20
                     }]
                 };
 
-                // Inserindo os valores recebidos, na mesma ordem de nomesClasses e coresClasses
                 dados.datasets[0].data.push(resposta.pontosNetrunner);
                 dados.datasets[0].data.push(resposta.pontosMercenario);
                 dados.datasets[0].data.push(resposta.pontosNomade);
 
-                console.log("O gráfico será plotado com os respectivos valores:");
-                console.log(dados.datasets);
-
-                // Criando estrutura para plotar gráfico - config
                 const config = {
-                    type: "pie", // bar = colunas
+                    type: "pie",
                     data: dados,
                     options: {
-                        // ALTERAR TAMANHO E LEGENDAS PARA GRÁFICO DE PIZZA
-                        maintainAspectRatio: false, // faz o gráfico ocupar a altura da caixa .grafico-area
+                        maintainAspectRatio: false,
                         plugins: {
-                            legend: { display: true} // esconde a legenda (só há um conjunto de dados)
-                        },
-                        scales: {
-                            y: {
-                                min: 0,
-                                max: 8, // o questionário vale 8 pontos no total
-                                title: { display: true, text: "PONTOS", color: "#9fb3c8"},
-                                ticks: { color: "#9fb3c8", stepSize: 1 },
-                                grid: { color: "#12304a" }
+                            legend: {
+                                display: true,
+                                position: "bottom",
+                                labels: {
+                                    color: "#e6f7ff",
+                                    font: {
+                                        family: "Rajdhani",
+                                        size: 25
+                                    },
+                                    padding: 25
+                                }
                             },
-                            x: {
-                                ticks: { color: "#e6f7ff", font: { family: "Orbitron", size: 13 } },
-                                grid: { display: false }
+                            tooltip: {
+                                enabled: true,
+                                titleFont: {
+                                    family: "Orbitron",
+                                    size: 25
+                                },
+                                bodyFont: {
+                                    family: "Rajdhani",
+                                    size: 25
+                                },
+                                padding: 12,
+                                callbacks: {
+                                    label: function (context) {
+                                        return " Pontuação: " + context.raw + " / 8 pontos";
+                                    }
+                                }
                             }
                         }
                     }
                 };
 
-                // Adicionando o gráfico criado no canvas da tela
                 let myChart = new Chart(
-                    document.getElementById("grafico_colunas").getContext("2d"),
+                    document.getElementById("grafico_pizza").getContext("2d"),
                     config
-                );  
+                );
 
-                // De 5 em 5 segundos (5000 ms) chama a função que atualiza o gráfico
                 setInterval(function () {
                     atualizarGrafico(dados, myChart);
                 }, 5000);
             }
         }
+
 
 
         // ============================================================
